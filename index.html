@@ -1,23 +1,679 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
-	<head>
-		<link rel="stylesheet" href="/assets/uni.f0b98799.css">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>轻快传 · 下载</title>
+    <meta
+      name="description"
+      content="轻快传：同一个 Wi-Fi 下两台手机直传原文件，不经过服务器、不耗流量、不压缩。支持鸿蒙与安卓互传。"
+    />
+    <style>
+      :root {
+        --brand: #2f6bff;
+        --cyan: #17c3e8;
+        --ink: #0b1f3f;
+        --ink-2: #3d5a80;
+        --muted: #6b8bb5;
+        --line: rgba(47, 107, 255, 0.14);
+        --card: rgba(255, 255, 255, 0.82);
+        --radius: 24px;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html {
+        -webkit-text-size-adjust: 100%;
+        scroll-behavior: smooth;
+      }
+      body {
+        font-family: "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+        color: var(--ink);
+        background: linear-gradient(160deg, #f9fcff 0%, #eef6ff 42%, #dcecff 100%);
+        min-height: 100vh;
+        position: relative;
+        overflow-x: hidden;
+        -webkit-font-smoothing: antialiased;
+      }
+      .glow {
+        position: fixed;
+        pointer-events: none;
+        border-radius: 50%;
+        z-index: 0;
+      }
+      .glow.g1 {
+        width: 720px;
+        height: 720px;
+        right: -220px;
+        top: -260px;
+        background: radial-gradient(
+          circle,
+          rgba(47, 107, 255, 0.2) 0%,
+          rgba(23, 195, 232, 0.08) 45%,
+          rgba(255, 255, 255, 0) 70%
+        );
+      }
+      .glow.g2 {
+        width: 560px;
+        height: 560px;
+        left: -240px;
+        top: 46%;
+        background: radial-gradient(circle, rgba(23, 195, 232, 0.15) 0%, rgba(255, 255, 255, 0) 70%);
+      }
 
-		<meta charset="UTF-8" />
-		<script>
-			var coverSupport = 'CSS' in window && typeof CSS.supports === 'function' && (CSS.supports('top: env(a)') ||
-				CSS.supports('top: constant(a)'))
-			document.write(
-				'<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0' +
-				(coverSupport ? ', viewport-fit=cover' : '') + '" />')
-		</script>
-		<title>轻快传</title>
-		<!--preload-links-->
-		<!--app-context-->
-		<script type="module" crossorigin src="/assets/index-B7zOPHA5.js"></script>
-		<link rel="stylesheet" crossorigin href="/assets/index-D45rY_hm.css">
-	</head>
-	<body>
-		<div id="app"><!--app-html--></div>
-	</body>
+      /* 顶部导航 */
+      .nav {
+        position: relative;
+        z-index: 2;
+        max-width: 880px;
+        margin: 0 auto;
+        padding: 26px 24px 0;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .nav img {
+        width: 40px;
+        height: 40px;
+        border-radius: 11px;
+        box-shadow: 0 4px 14px rgba(47, 107, 255, 0.2);
+      }
+      .nav .name {
+        font-size: 22px;
+        font-weight: 700;
+        letter-spacing: 1px;
+      }
+      .nav .en {
+        font-size: 11px;
+        color: var(--muted);
+        letter-spacing: 3px;
+        padding-top: 5px;
+      }
+      .nav .spacer {
+        flex: 1;
+      }
+      .nav .badge {
+        font-size: 12px;
+        font-weight: 600;
+        color: #1d4e89;
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.72);
+        border: 1px solid var(--line);
+      }
+
+      main {
+        position: relative;
+        z-index: 2;
+        max-width: 880px;
+        margin: 0 auto;
+        padding: 0 24px 56px;
+      }
+
+      /* 首屏文案 */
+      .hero {
+        padding: 54px 0 8px;
+        text-align: center;
+      }
+      .hero .kicker {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        letter-spacing: 2px;
+        color: var(--brand);
+        padding: 6px 14px;
+        border-radius: 999px;
+        background: rgba(47, 107, 255, 0.08);
+        margin-bottom: 22px;
+      }
+      .hero .kicker::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--cyan);
+      }
+      .hero h1 {
+        font-size: clamp(30px, 7.6vw, 58px);
+        line-height: 1.16;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+      }
+      .hero h1 .hl {
+        background: linear-gradient(100deg, var(--brand) 10%, var(--cyan) 90%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+      .hero .lead {
+        margin: 16px auto 0;
+        max-width: 560px;
+        font-size: clamp(15px, 2.4vw, 18px);
+        line-height: 1.8;
+        color: var(--ink-2);
+        text-wrap: pretty;
+      }
+      .nowrap {
+        white-space: nowrap;
+      }
+
+      /* 下载卡片 */
+      .download-card {
+        margin: 34px auto 0;
+        max-width: 640px;
+        background: var(--card);
+        border: 1px solid rgba(255, 255, 255, 0.9);
+        box-shadow:
+          0 24px 56px rgba(47, 107, 255, 0.16),
+          0 3px 10px rgba(11, 31, 63, 0.05);
+        border-radius: var(--radius);
+        padding: 22px 24px;
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        flex-wrap: wrap;
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        text-align: left;
+      }
+      .dl-icon {
+        width: 52px;
+        height: 52px;
+        flex-shrink: 0;
+        border-radius: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(140deg, rgba(47, 107, 255, 0.12), rgba(23, 195, 232, 0.14));
+        border: 1px solid rgba(47, 107, 255, 0.16);
+      }
+      .dl-info {
+        flex: 1;
+        min-width: 180px;
+      }
+      .dl-title {
+        font-size: 17px;
+        font-weight: 700;
+        color: var(--ink);
+        letter-spacing: 0.5px;
+      }
+      .dl-meta {
+        margin-top: 5px;
+        font-size: 13px;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        min-height: 52px;
+        padding: 0 26px;
+        border-radius: 999px;
+        border: none;
+        cursor: pointer;
+        font-family: inherit;
+        font-size: 17px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        color: #fff;
+        text-decoration: none;
+        white-space: nowrap;
+        background: linear-gradient(120deg, var(--brand) 0%, #1d8dff 55%, var(--cyan) 100%);
+        box-shadow: 0 12px 26px rgba(47, 107, 255, 0.34);
+        transition:
+          transform 0.16s ease,
+          box-shadow 0.16s ease,
+          filter 0.16s ease;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .btn svg {
+        width: 20px;
+        height: 20px;
+        flex-shrink: 0;
+      }
+      .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 16px 32px rgba(47, 107, 255, 0.4);
+        filter: brightness(1.03);
+      }
+      .btn:active {
+        transform: translateY(0) scale(0.985);
+        box-shadow: 0 8px 18px rgba(47, 107, 255, 0.3);
+      }
+      .btn:focus-visible {
+        outline: 3px solid rgba(47, 107, 255, 0.35);
+        outline-offset: 3px;
+      }
+
+      .hero .note {
+        margin-top: 16px;
+        font-size: 13px;
+        color: var(--muted);
+        line-height: 1.7;
+      }
+      .hero .note strong {
+        color: var(--ink-2);
+        font-weight: 600;
+      }
+
+      .chips {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 22px;
+      }
+      .chip {
+        font-size: 13px;
+        font-weight: 600;
+        color: #1d4e89;
+        padding: 7px 14px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.72);
+        border: 1px solid var(--line);
+      }
+
+      /* 其他入口：鸿蒙应用市场 / 网页版 */
+      .alt-links {
+        margin: 14px auto 0;
+        max-width: 640px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+      .alt-link {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 16px;
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.68);
+        border: 1px solid rgba(255, 255, 255, 0.9);
+        box-shadow: 0 10px 24px rgba(47, 107, 255, 0.1);
+        text-decoration: none;
+        color: var(--ink);
+        text-align: left;
+        transition:
+          transform 0.16s ease,
+          box-shadow 0.16s ease,
+          background 0.16s ease;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .alt-link:hover {
+        transform: translateY(-2px);
+        background: #fff;
+        box-shadow: 0 16px 30px rgba(47, 107, 255, 0.16);
+      }
+      .alt-link:active {
+        transform: translateY(0) scale(0.985);
+      }
+      .alt-link:focus-visible {
+        outline: 3px solid rgba(47, 107, 255, 0.35);
+        outline-offset: 3px;
+      }
+      .alt-ico {
+        width: 40px;
+        height: 40px;
+        flex-shrink: 0;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(140deg, rgba(47, 107, 255, 0.12), rgba(23, 195, 232, 0.14));
+        border: 1px solid rgba(47, 107, 255, 0.14);
+      }
+      .alt-ico svg {
+        width: 22px;
+        height: 22px;
+      }
+      .alt-text {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .alt-text b {
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: 0.3px;
+        color: var(--ink);
+      }
+      .alt-text small {
+        font-size: 12px;
+        color: var(--muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .alt-arrow {
+        flex-shrink: 0;
+        color: #9db6dd;
+        font-size: 16px;
+        line-height: 1;
+      }
+
+      /* 介绍图 */
+      .shots {
+        margin-top: 46px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      .section-title {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        max-width: 600px;
+        margin-bottom: 18px;
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 2px;
+        color: var(--muted);
+      }
+      .section-title::before,
+      .section-title::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, var(--line), transparent);
+      }
+      .overview-card {
+        width: 100%;
+        max-width: 540px;
+        border-radius: 26px;
+        overflow: hidden;
+        background: #fff;
+        box-shadow:
+          0 30px 70px rgba(47, 107, 255, 0.18),
+          0 6px 18px rgba(11, 31, 63, 0.07);
+        border: 1px solid rgba(255, 255, 255, 0.9);
+        line-height: 0;
+      }
+      .overview-card img {
+        width: 100%;
+        height: auto;
+        display: block;
+      }
+
+      /* 页脚 */
+      footer {
+        position: relative;
+        z-index: 2;
+        text-align: center;
+        padding: 0 24px 42px;
+        font-size: 12px;
+        color: var(--muted);
+        line-height: 1.9;
+      }
+      footer a {
+        color: var(--brand);
+        text-decoration: none;
+      }
+      footer a:hover {
+        text-decoration: underline;
+      }
+
+      /* 下载提示 */
+      .toast {
+        position: fixed;
+        left: 50%;
+        bottom: 36px;
+        z-index: 50;
+        transform: translate(-50%, 14px);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 20px;
+        border-radius: 999px;
+        background: rgba(11, 31, 63, 0.9);
+        color: #fff;
+        font-size: 14px;
+        font-weight: 500;
+        letter-spacing: 0.5px;
+        box-shadow: 0 12px 30px rgba(11, 31, 63, 0.28);
+        opacity: 0;
+        pointer-events: none;
+        transition:
+          opacity 0.22s ease,
+          transform 0.22s ease;
+        white-space: nowrap;
+      }
+      .toast.show {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+      .toast svg {
+        width: 16px;
+        height: 16px;
+        color: #4be0b0;
+      }
+
+      @media (max-width: 360px) {
+        .nowrap {
+          white-space: normal;
+        }
+      }
+      @media (max-width: 520px) {
+        .nav {
+          padding-top: 20px;
+        }
+        .nav .en {
+          display: none;
+        }
+        .hero {
+          padding-top: 40px;
+        }
+        .download-card {
+          padding: 18px;
+          gap: 14px;
+        }
+        .download-card .btn {
+          width: 100%;
+        }
+        .alt-links {
+          grid-template-columns: 1fr;
+          gap: 10px;
+        }
+        .shots {
+          margin-top: 36px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+        }
+        html {
+          scroll-behavior: auto;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="glow g1"></div>
+    <div class="glow g2"></div>
+
+    <header class="nav">
+      <img src="assets/logo.png" alt="轻快传图标" />
+      <span class="name">轻快传</span>
+      <span class="en">LAN TRANSFER</span>
+      <span class="spacer"></span>
+      <span class="badge">v1.0.2</span>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="kicker">同一个 Wi-Fi，直传原文件</div>
+        <h1>
+          传得
+          <span class="hl">轻快</span>
+          ，不用等。
+        </h1>
+        <p class="lead">
+          两台手机连上同一个 Wi-Fi，选中文件直接传到对方手机。
+          <span class="nowrap">不经过服务器、不耗流量、不压缩原图。</span>
+        </p>
+
+        <div class="download-card">
+          <div class="dl-icon" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+              <rect x="5" y="2.5" width="14" height="19" rx="3" stroke="#2F6BFF" stroke-width="1.8" />
+              <path d="M9 6.5H15" stroke="#17C3E8" stroke-width="1.8" stroke-linecap="round" />
+              <path
+                d="M12 10.5V17M12 17L9 14M12 17L15 14"
+                stroke="#2F6BFF"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </div>
+          <div class="dl-info">
+            <div class="dl-title">轻快传 Android 版</div>
+            <div class="dl-meta">v1.0.2 · 约 20.9 MB · 支持 Android 5.0 及以上</div>
+          </div>
+          <a id="apkBtn" class="btn" href="./download/qingkuaichuan-1.0.2.apk" download="轻快传-1.0.2-release.apk">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M12 3V15M12 15L7.5 10.5M12 15L16.5 10.5"
+                stroke="#fff"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M4.5 17.5V19C4.5 20.1 5.4 21 6.5 21H17.5C18.6 21 19.5 20.1 19.5 19V17.5"
+                stroke="#fff"
+                stroke-width="2.2"
+                stroke-linecap="round"
+              />
+            </svg>
+            下载安卓 APK
+          </a>
+        </div>
+
+        <div class="alt-links">
+          <a
+            class="alt-link"
+            href="https://appgallery.huawei.com/app/detail?id=com.fengdu.qingkuaichuan"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span class="alt-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path
+                  d="M4.2 8.5h15.6l-1.15 9.9a2 2 0 0 1-2 1.77H7.35a2 2 0 0 1-2-1.77L4.2 8.5Z"
+                  stroke="#2F6BFF"
+                  stroke-width="1.8"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M8.6 8.5V7a3.4 3.4 0 0 1 6.8 0v1.5"
+                  stroke="#17C3E8"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </span>
+            <span class="alt-text">
+              <b>鸿蒙应用市场</b>
+              <small>在 AppGallery 查看 / 下载</small>
+            </span>
+            <span class="alt-arrow" aria-hidden="true">›</span>
+          </a>
+
+          <a class="alt-link" href="https://www.lightapp.top/web/index.html" target="_blank" rel="noopener noreferrer">
+            <span class="alt-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="12" r="8.6" stroke="#2F6BFF" stroke-width="1.8" />
+                <ellipse cx="12" cy="12" rx="3.6" ry="8.6" stroke="#17C3E8" stroke-width="1.6" />
+                <path d="M3.6 12h16.8" stroke="#2F6BFF" stroke-width="1.6" stroke-linecap="round" />
+              </svg>
+            </span>
+            <span class="alt-text">
+              <b>轻快传网页版</b>
+              <small>浏览器打开，网页间互传</small>
+            </span>
+            <span class="alt-arrow" aria-hidden="true">›</span>
+          </a>
+        </div>
+
+        <p class="note">
+          点击按钮即可直接下载安装包；安装时如系统提示，请允许
+          <strong>「安装未知来源应用」</strong>
+          。
+        </p>
+
+        <div class="chips">
+          <span class="chip">鸿蒙 ↔ 安卓</span>
+          <span class="chip">原图不压缩</span>
+          <span class="chip">实况图互传</span>
+          <span class="chip">无账号无广告</span>
+        </div>
+      </section>
+
+      <section class="shots">
+        <div class="section-title">功能一览</div>
+        <figure class="overview-card">
+          <img
+            src="assets/overview.jpg"
+            width="1080"
+            height="1920"
+            alt="轻快传功能介绍：传输台、正在传输、接收确认、我的传输记录"
+            loading="lazy"
+          />
+        </figure>
+      </section>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path
+          d="M5 12.5L10 17.5L19 7"
+          stroke="currentColor"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+      <span id="toastText">已开始下载，请查看浏览器下载列表</span>
+    </div>
+
+    <script>
+      ;(function () {
+        var btn = document.getElementById("apkBtn")
+        var toast = document.getElementById("toast")
+        var toastText = document.getElementById("toastText")
+        var timer = null
+
+        function showToast(msg) {
+          toastText.textContent = msg
+          toast.classList.add("show")
+          if (timer) clearTimeout(timer)
+          timer = setTimeout(function () {
+            toast.classList.remove("show")
+          }, 2600)
+        }
+
+        btn.addEventListener("click", function (e) {
+          // 不阻止默认行为：<a download> 会直接触发下载
+          var href = btn.getAttribute("href")
+          if (!href) {
+            e.preventDefault()
+            showToast("下载链接不可用，请刷新页面重试")
+            return
+          }
+          showToast("已开始下载，请查看浏览器下载列表")
+        })
+      })()
+    </script>
+  </body>
 </html>
